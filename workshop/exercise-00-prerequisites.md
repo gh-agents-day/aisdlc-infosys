@@ -42,8 +42,8 @@ In **Settings** for your new repo:
 ## Step 4 — Secrets for automation
 | Secret | Used by | How |
 |---|---|---|
-| `COPILOT_ASSIGN_TOKEN` | `auto-assign-copilot.yml`: hands `agent-ready` issues to Copilot | Fine-grained PAT for this repo with **Metadata: read**, and **Actions, Contents, Issues, Pull requests: read & write**. Must be a *user* token. |
-| `COPILOT_GITHUB_TOKEN` | Agentic workflows (`engine: copilot`) | `gh aw secrets set COPILOT_GITHUB_TOKEN --value <PAT>`. Follow the token guidance printed by `gh aw doctor`. |
+| `COPILOT_ASSIGN_TOKEN` | `auto-assign-copilot.yml`: hands `agent-ready` issues to Copilot | Fine-grained PAT for this repo from developer settings **Resource owner**: the organization that owns your workshop repo, **Repository access**: Only select repositories, then choose your workshop repo. **Repository permissions**:**Metadata: read**, and **Actions, Contents, Issues, Pull requests: read & write**.   |
+| `COPILOT_GITHUB_TOKEN` | Agentic workflows (`engine: copilot`) | **Resource owner**: your personal user account, not the org. **Account permissions**: Copilot Requests: Read-only. No repository permissions are needed. |
 
 ```bash
 gh secret set COPILOT_ASSIGN_TOKEN        # paste the PAT when prompted

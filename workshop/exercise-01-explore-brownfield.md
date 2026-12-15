@@ -6,7 +6,7 @@
 Brownfield work starts with understanding. Instead of reading every file, let Copilot give you the tour. This repo is already **AI-ready**: it ships instructions, agents, skills and MCP configuration that make every agent better.
 
 ## Step 1 — Run the guided-tour prompt
-1. Open Copilot Chat in VS Code.
+1. Open Copilot Chat in VS Code and select local agent.
 2. Type `/explain-brownfield` and press Enter. This is the prompt file `.github/prompts/explain-brownfield.prompt.md`.
 3. Read the result: an architecture diagram, how one game run flows, and the **top 5 tech-debt and risk items**.
 
