@@ -65,7 +65,7 @@ gh aw doctor                              # diagnoses anything missing
 ## Step 5 — Seed labels & starter issues
 ```bash
 gh auth login        # if needed
-./scripts/seed-workshop.sh
+./scripts/seed-workshop.sh # Use Git Bash
 ```
 This creates the labels the agents use (`agent-ready`, `season-1`, `ci-failure`, `incident`, …) and two brownfield issues: the **scoring refactor** and a **pilot card** story.
 
