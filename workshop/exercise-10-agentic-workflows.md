@@ -13,7 +13,7 @@ An **agentic workflow** is a GitHub Actions workflow whose steps are written in 
 | `unit-test-generator.md` | weekly, or manual | `create-pull-request` (tests only) |
 | `docs-generator.md` | push to `main` touching routes | `create-pull-request` (`docs/api.md`) |
 | `ci-failure-doctor.md` | CI failed | `create-issue` (`agent-ready`), used in exercise 11 |
-| `deploy-doctor.md` | CD failed | `dispatch-workflow: rollback` and `create-issue`, used in exercise 13 |
+| `deploy-doctor.md` | CD failed | `dispatch-workflow: rollback` and `create-issue` |
 
 ## Step 1 — Read one
 Open `.github/workflows/unit-test-generator.md`. Note:
