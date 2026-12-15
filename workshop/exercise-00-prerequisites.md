@@ -18,6 +18,9 @@ You've joined the **Arcade Studio** team. Neon Drift v1.0 has been live for a wh
 ```bash
 git clone https://github.com/<you>/<repo>.git && cd <repo>
 npm ci
+npm run dev        # game on http://localhost:5173, API on :3000
+npm test           # unit + API tests
+npm run coverage   # coverage with the quality gate
 gh extension install github/gh-aw
 ```
 Then:

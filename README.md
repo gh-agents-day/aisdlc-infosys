@@ -105,8 +105,3 @@ npm run coverage   # coverage with the quality gate
 
 Then open **[Exercise 00](workshop/exercise-00-prerequisites.md)**.
 
-## Facilitator notes
-- Each attendee works in their **own copy** of the repo (template or fork), so agents, issues and environments do not collide.
-- `workshop/patches/` holds the deterministic "break it" changes used in exercises 11 and 13.
-- Agentic workflows are authored as `.md` and compiled with `gh aw compile`. Commit the `.lock.yml` files too.
-- AI output varies from run to run. The *Verify* checklists check outcomes, not exact text.
