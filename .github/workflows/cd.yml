@@ -45,7 +45,7 @@ jobs:
           run-id: ${{ env.CI_RUN_ID }}
           github-token: ${{ github.token }}
 
-      - uses: azure/login@v2
+      - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -82,7 +82,7 @@ jobs:
       name: production # 👈 required reviewers = release approval
       url: https://${{ vars.APP_NAME }}.azurewebsites.net
     steps:
-      - uses: azure/login@v2
+      - uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
