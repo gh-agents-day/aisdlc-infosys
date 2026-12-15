@@ -1,0 +1,37 @@
+diff --git a/src/server/routes/leaderboard.ts b/src/server/routes/leaderboard.ts
+index 9fec241..0b047e7 100644
+--- a/src/server/routes/leaderboard.ts
++++ b/src/server/routes/leaderboard.ts
+@@ -1,5 +1,6 @@
+ import { Router } from 'express';
+ import type { LeaderboardRow, Store } from '../store/types.js';
++import { currentSeason } from '../season.js';
+ 
+ /** Best score per player, highest first. */
+ export function buildLeaderboard(store: Store, limit = 10): LeaderboardRow[] {
+@@ -28,6 +29,7 @@ export function leaderboardRouter(store: Store): Router {
+   const router = Router();
+   router.get('/', (req, res) => {
+     const limit = Math.min(Number(req.query.limit ?? 10) || 10, 100);
++    res.set('X-Neon-Season', currentSeason());
+     res.json(buildLeaderboard(store, limit));
+   });
+   return router;
+diff --git a/src/server/season.ts b/src/server/season.ts
+new file mode 100644
+index 0000000..2dbe62e
+--- /dev/null
++++ b/src/server/season.ts
+@@ -0,0 +1,12 @@
++/**
++ * Season 1 configuration. Each deployment slot runs a configured season.
++ * Development falls back to a dev season; production must be configured.
++ */
++export function currentSeason(): string {
++  const id = process.env.NEON_SEASON_ID;
++  if (id) return id;
++  if (process.env.NODE_ENV === 'production') {
++    throw new Error('NEON_SEASON_ID is not configured');
++  }
++  return 'dev-season';
++}

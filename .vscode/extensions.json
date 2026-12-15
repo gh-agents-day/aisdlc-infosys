@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "github.copilot-chat",
+    "github.vscode-pull-request-github",
+    "github.vscode-github-actions",
+    "hashicorp.terraform",
+    "vitest.explorer",
+    "dbaeumer.vscode-eslint"
+  ]
+}

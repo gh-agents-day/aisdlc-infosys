@@ -1,0 +1,23 @@
+diff --git a/infra/main.tf b/infra/main.tf
+index 66f1d36..3f45f9c 100644
+--- a/infra/main.tf
++++ b/infra/main.tf
+@@ -81,7 +81,7 @@ resource "azurerm_linux_web_app" "app" {
+ 
+   # Slot-specific ("sticky") settings stay with the slot during a swap.
+   sticky_settings {
+-    app_setting_names = ["APP_ENV"]
++    app_setting_names = ["APP_ENV", "NEON_SEASON_ID"]
+   }
+ 
+   lifecycle {
+@@ -109,7 +109,8 @@ resource "azurerm_linux_web_app_slot" "staging" {
+   }
+ 
+   app_settings = merge(local.common_app_settings, {
+-    APP_ENV = "staging"
++    APP_ENV        = "staging"
++    NEON_SEASON_ID = "season-1-preview" # slot setting: preview the new season on staging
+   })
+ 
+   lifecycle {

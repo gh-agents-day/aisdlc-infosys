@@ -1,0 +1,7 @@
+{
+  "id": "demo-run",
+  "pilot": "NovaKat",
+  "seed": 1337,
+  "inputs": [[0, "right"], [420, "left"], [880, "right"], [1500, "left"], [2210, "right"]],
+  "distance": 4200
+}

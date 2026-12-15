@@ -1,0 +1,27 @@
+{
+  "name": "Neon Drift workshop",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:20",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/terraform:1": {},
+    "ghcr.io/devcontainers/features/azure-cli:1": {}
+  },
+  "forwardPorts": [3000, 5173],
+  "portsAttributes": {
+    "5173": { "label": "Neon Drift (game)", "onAutoForward": "openBrowser" },
+    "3000": { "label": "API" }
+  },
+  "postCreateCommand": "npm ci && gh extension install github/gh-aw || true",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "github.copilot-chat",
+        "github.vscode-pull-request-github",
+        "github.vscode-github-actions",
+        "hashicorp.terraform",
+        "vitest.explorer",
+        "dbaeumer.vscode-eslint"
+      ]
+    }
+  }
+}

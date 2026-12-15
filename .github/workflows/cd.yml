@@ -1,0 +1,103 @@
+# CD — runs after CI succeeds on main.
+# staging slot deploy -> smoke test -> production approval -> slot swap -> post-swap smoke test.
+# A failure here triggers the deploy-doctor agentic workflow (rollback + incident issue).
+name: CD
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ci_run_id:
+        description: "CI run id whose neon-drift-app artifact to deploy"
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+  actions: read
+
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
+
+env:
+  APP_NAME: ${{ vars.APP_NAME }}
+  RESOURCE_GROUP: ${{ vars.RESOURCE_GROUP }}
+  CI_RUN_ID: ${{ github.event.workflow_run.id || inputs.ci_run_id }}
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  deploy-staging:
+    name: Deploy to staging slot
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://${{ vars.APP_NAME }}-staging.azurewebsites.net
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: neon-drift-app
+          path: package
+          run-id: ${{ env.CI_RUN_ID }}
+          github-token: ${{ github.token }}
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Stamp commit on staging slot
+        run: >
+          az webapp config appsettings set -g "$RESOURCE_GROUP" -n "$APP_NAME" --slot staging
+          --settings GIT_SHA="$SHA" --output none
+
+      - name: Deploy package
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.APP_NAME }}
+          slot-name: staging
+          package: package
+
+      - name: Smoke test staging
+        run: |
+          URL="https://${APP_NAME}-staging.azurewebsites.net"
+          for i in $(seq 1 20); do
+            if curl -fsS "$URL/healthz" && curl -fsS "$URL/api/version" | grep -q "${SHA:0:7}" && curl -fsS "$URL/api/leaderboard?limit=1" >/dev/null; then
+              echo "✅ staging healthy"; exit 0
+            fi
+            echo "waiting for staging ($i)…"; sleep 15
+          done
+          echo "::error::Staging smoke test failed"; exit 1
+
+  promote-production:
+    name: Swap staging → production
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment:
+      name: production # 👈 required reviewers = release approval
+      url: https://${{ vars.APP_NAME }}.azurewebsites.net
+    steps:
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Swap slots
+        run: az webapp deployment slot swap -g "$RESOURCE_GROUP" -n "$APP_NAME" --slot staging --target-slot production
+
+      - name: Post-swap smoke test (production)
+        run: |
+          URL="https://${APP_NAME}.azurewebsites.net"
+          for i in $(seq 1 12); do
+            if curl -fsS "$URL/healthz" && curl -fsS "$URL/api/version" | grep -q "${SHA:0:7}" && curl -fsS "$URL/api/leaderboard?limit=1" >/dev/null; then
+              echo "✅ production healthy on ${SHA:0:7}"; exit 0
+            fi
+            echo "waiting for production ($i)…"; sleep 10
+          done
+          echo "::error::Production smoke test failed after swap — deploy-doctor will roll back"; exit 1

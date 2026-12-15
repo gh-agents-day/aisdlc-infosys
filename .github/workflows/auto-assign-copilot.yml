@@ -1,0 +1,40 @@
+# When an issue gets the `agent-ready` label, hand it to the GitHub Copilot coding agent.
+# Requires secret COPILOT_ASSIGN_TOKEN: a *user* PAT (fine-grained: metadata read;
+# actions, contents, issues, pull requests read/write). App/installation tokens are rejected.
+name: Auto-assign to Copilot
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  issues: write
+
+jobs:
+  assign:
+    if: github.event.label.name == 'agent-ready'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Assign Copilot coding agent
+        env:
+          GH_TOKEN: ${{ secrets.COPILOT_ASSIGN_TOKEN }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          # Pick a custom agent based on labels (ui/game → game-dev, tests → test-engineer).
+          CUSTOM_AGENT: ${{ contains(github.event.issue.labels.*.name, 'tests') && 'test-engineer' || (contains(github.event.issue.labels.*.name, 'ui') && 'game-dev' || '') }}
+        run: |
+          # Issues opened by the CI Failure Doctor start with "base-branch: <branch>" so the fix
+          # lands on the failing PR's branch (a stacked fix PR). Everything else targets main.
+          BASE=$(printf '%s\n' "$ISSUE_BODY" | sed -n 's/^base-branch:[[:space:]]*\([^[:space:]]*\).*/\1/p' | head -1)
+          BASE="${BASE:-main}"
+          jq -n --arg repo "$REPO" --arg agent "$CUSTOM_AGENT" --arg base "$BASE" '{
+            assignees: ["copilot-swe-agent[bot]"],
+            agent_assignment: {
+              target_repo: $repo,
+              base_branch: $base,
+              custom_agent: $agent,
+              custom_instructions: "Follow AGENTS.md. Reference the FR IDs from the issue in the PR body. Keep the coverage gate green."
+            }
+          }' | gh api --method POST "/repos/$REPO/issues/$ISSUE/assignees" --input -
+          echo "🤖 Assigned #$ISSUE to Copilot (agent: ${CUSTOM_AGENT:-default}, base: $BASE)" >> "$GITHUB_STEP_SUMMARY"
