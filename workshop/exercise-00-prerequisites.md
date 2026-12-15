@@ -45,9 +45,20 @@ In **Settings** for your new repo:
 | `COPILOT_ASSIGN_TOKEN` | `auto-assign-copilot.yml`: hands `agent-ready` issues to Copilot | Fine-grained PAT for this repo from developer settings **Resource owner**: the organization that owns your workshop repo, **Repository access**: Only select repositories, then choose your workshop repo. **Repository permissions**:**Metadata: read**, and **Actions, Contents, Issues, Pull requests: read & write**.   |
 | `COPILOT_GITHUB_TOKEN` | Agentic workflows (`engine: copilot`) | **Resource owner**: your personal user account, not the org. **Account permissions**: Copilot Requests: Read-only. No repository permissions are needed. |
 
+Generate each fine-grained token with these pre-filled links:
+
+- **`COPILOT_ASSIGN_TOKEN`:** replace `YOUR-ORG` with the organization that owns your workshop repo, then open the URL in your browser:
+  ```text
+  https://github.com/settings/personal-access-tokens/new?name=COPILOT_ASSIGN_TOKEN&description=Auto-assign+agent-ready+issues+to+Copilot&target_name=YOUR-ORG&expires_in=30&actions=write&contents=write&issues=write&pull_requests=write
+  ```
+  The resource owner and permissions come pre-filled. Don't change the resource owner on the form, because that resets the permissions. Under **Repository access**, choose **Only select repositories** and pick your repo. The link can't pre-select the repository.
+- **`COPILOT_GITHUB_TOKEN`:** [create token](https://github.com/settings/personal-access-tokens/new?name=COPILOT_GITHUB_TOKEN&user_copilot_requests=read). Leave **Resource owner** as your personal account.
+
+
 ```bash
 gh secret set COPILOT_ASSIGN_TOKEN        # paste the PAT when prompted
 gh aw secrets set COPILOT_GITHUB_TOKEN --value "<PAT>"
+gh secret list
 gh aw doctor                              # diagnoses anything missing
 ```
 
