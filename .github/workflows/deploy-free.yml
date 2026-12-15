@@ -1,8 +1,7 @@
 name: Provision and Deploy Azure Web App
 
 on:
-  pull_request:
-    types: [closed]
+  push:
     branches: [main]
   workflow_dispatch:
     inputs:
@@ -161,17 +160,18 @@ jobs:
           az account set --subscription "$AZURE_SUBSCRIPTION_ID"
           az webapp config appsettings set --resource-group "$RESOURCE_GROUP_NAME" \
             --name "$WEB_APP_NAME" --settings GIT_SHA="$(git rev-parse HEAD)" --output none
+          # Wait for ZIP deployment, but use /healthz instead of Azure's Linux startup tracker.
           az webapp deploy --resource-group "$RESOURCE_GROUP_NAME" --name "$WEB_APP_NAME" \
-            --src-path app.zip --type zip --output none
+            --src-path app.zip --type zip --track-status false --output none
 
       - name: Verify /healthz
         run: |
-          for attempt in $(seq 1 30); do
+          for attempt in $(seq 1 60); do
             if curl -fsS --connect-timeout 10 --max-time 20 "https://${WEB_APP_NAME}.azurewebsites.net/healthz"; then
               echo "Application: https://${WEB_APP_NAME}.azurewebsites.net" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
-            echo "Waiting for app startup ($attempt/30)..."
+            echo "Waiting for app startup ($attempt/60)..."
             sleep 10
           done
           echo "::error::Health check did not pass in time."
